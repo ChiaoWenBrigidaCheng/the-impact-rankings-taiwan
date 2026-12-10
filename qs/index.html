@@ -1185,6 +1185,50 @@ function updateDiff(){
   });
 }
 
+/* Horizontal-bar interaction fix (2026-12-10).
+   Chart.js index mode defaults to the x axis. For horizontal bars this can
+   repeatedly pick only a few data indices, regardless of the hovered row.
+   Explicitly use the y axis for hover and tooltip hit testing. */
+function horizontalBreakdownOptions(){
+  const base = chartOptions("");
+  return {
+    ...base,
+    indexAxis: "y",
+    interaction: {mode:"index",axis:"y",intersect:false},
+    hover: {mode:"index",axis:"y",intersect:false},
+    plugins: {
+      ...base.plugins,
+      legend: {display:false},
+      tooltip: {
+        ...base.plugins.tooltip,
+        enabled:true,
+        mode:"index",
+        axis:"y",
+        intersect:false,
+        position:"nearest",
+        callbacks: {
+          title: items => items.length ? items[0].label : "",
+          label: item => `分數：${fmtNum(item.parsed.x)}`
+        }
+      }
+    },
+    scales: {
+      x: {
+        ...base.scales.x,
+        min:0,
+        max:100,
+        title:{display:true,text:"分數",color:"#cbd5e1"}
+      },
+      y: {
+        ...base.scales.y,
+        title:{display:false},
+        ticks:{...base.scales.y.ticks,autoSkip:false},
+        grid:{...base.scales.y.grid,drawOnChartArea:false}
+      }
+    }
+  };
+}
+
 function updateEnvironment(){
   const {school,baseYear}=getSelected();
   const row=findRow(school,baseYear);
@@ -1194,7 +1238,7 @@ function updateEnvironment(){
   charts.envChart=new Chart(document.getElementById("envChart"),{
     type:"bar",
     data:{labels,datasets:[{label:"Environment",data:labels.map(m=>row?row[m+"_mid"]:null),backgroundColor:colors.map(c=>c+"cc"),borderColor:colors,borderWidth:1}]},
-    options:{...chartOptions("分數"),indexAxis:"y"}
+    options:horizontalBreakdownOptions()
   });
 }
 
@@ -1207,7 +1251,7 @@ function updateSocial(){
   charts.socialChart=new Chart(document.getElementById("socialChart"),{
     type:"bar",
     data:{labels,datasets:[{label:"Social",data:labels.map(m=>row?row[m+"_mid"]:null),backgroundColor:colors.map(c=>c+"cc"),borderColor:colors,borderWidth:1}]},
-    options:{...chartOptions("分數"),indexAxis:"y"}
+    options:horizontalBreakdownOptions()
   });
 }
 
@@ -1221,7 +1265,7 @@ function updateGovernance(){
   charts.govChart=new Chart(document.getElementById("govChart"),{
     type:"bar",
     data:{labels,datasets:[{label:"Governance",data:labels.map(m=>row?row[m+"_mid"]:null),backgroundColor:colors.map(c=>c+"cc"),borderColor:colors,borderWidth:1}]},
-    options:{...chartOptions("分數"),indexAxis:"y"}
+    options:horizontalBreakdownOptions()
   });
 }
 
