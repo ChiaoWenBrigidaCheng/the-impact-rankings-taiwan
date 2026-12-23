@@ -831,8 +831,7 @@ h1{
     <footer class="site-footer">
       <div class="developed">Powered by</div>
       <div class="unit">校務大數據分析組</div>
-      <div class="version">Last Updated: <span id="qsLastUpdated">2026.11.20（本版網站）</span></div>
-      <div class="version" id="qsDataCoverage" style="margin-top:8px">資料年度：2023–2027</div>
+      <div class="version">Last Updated: <span id="qsLastUpdated">2026.12.23</span></div>
     </footer>
   </main>
 
@@ -1347,27 +1346,25 @@ function formatWorkbookModified(raw){
   if(!Number.isFinite(dt.getTime())) return null;
   try {
     const pieces = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
-      timeZone:'Asia/Taipei', year:'numeric', month:'2-digit', day:'2-digit',
-      hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+      timeZone:'Asia/Taipei', year:'numeric', month:'2-digit', day:'2-digit'
     }).formatToParts(dt).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
-    return `${pieces.year}.${pieces.month}.${pieces.day} ${pieces.hour}:${pieces.minute}（臺灣時間）`;
+    return `${pieces.year}.${pieces.month}.${pieces.day}`;
   } catch(e){
-    return `${dt.getUTCFullYear()}.${String(dt.getUTCMonth()+1).padStart(2,'0')}.${String(dt.getUTCDate()).padStart(2,'0')}（UTC 日期）`;
+    return `${dt.getUTCFullYear()}.${String(dt.getUTCMonth()+1).padStart(2,'0')}.${String(dt.getUTCDate()).padStart(2,'0')}`;
   }
 }
 function updateAutoRangeAndFooter(){
   const stamp = document.getElementById('qsLastUpdated');
   if(stamp){
     const remote = window.qsDataSource==='excel' ? formatWorkbookModified(window.qsWorkbookLastModified) : null;
-    stamp.textContent = remote || '2026.11.20（本版網站）';
+    stamp.textContent = remote || '2026.12.23';
     stamp.title = remote ? 'Excel 資料檔在網站伺服器上的最後修改時間' : '本次 HTML 網站修訂日期（無法取得 Excel 修改時間）';
   }
   if ((typeof DATA !== "undefined") && DATA && DATA.years && DATA.years.length) {
     const years = DATA.years.map(Number).filter(Number.isFinite).sort((a,b)=>a-b);
     const sub = document.querySelector(".title-sub");
     if (sub && years.length) sub.textContent = `${years[0]}–${years[years.length-1]}區間`;
-    const coverage = document.getElementById("qsDataCoverage");
-    if (coverage && years.length) coverage.textContent = `資料年度：${years[0]}–${years[years.length-1]}（${window.qsDataSource === "excel" ? "Excel 即時讀取" : "內建備援"}）`;
+
   }
 }
 
